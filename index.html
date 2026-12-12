@@ -99,6 +99,7 @@ body.lk header,body.lk main,body.lk #bar{display:none!important}
 .rp img{max-height:150px;max-width:100%;display:block;margin-top:4px}
 .rp .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.rp .gal figure{margin:0;break-inside:avoid}.rp .gal img{width:100%;height:120px;max-height:none;object-fit:cover}
 .rp .fm td{height:90px;width:50%}.rp .fm img{max-height:80px}
+.rp .gq{display:flex;gap:12px;align-items:center;border:1px solid #999;padding:8px;margin-bottom:10px;break-inside:avoid}.rp .gq svg{width:120px;height:120px;flex:none;display:block}.rp .gq a{color:#0b3d91;word-break:break-all}
 @page{size:A4;margin:12mm}
 @media print{header,#bar,.noprint,#toast,#dlg,#app{display:none!important}body{background:#fff;padding:0}main{padding:0;max-width:none}.rp{padding:0;font-size:11px}}
 </style>
@@ -378,7 +379,7 @@ function body(k){
  if(k[0]==="b"){const bi=+k.slice(1);return `<button class="big alt" data-a="allok" data-bi="${bi}">✔ Marcar todo SI</button><div class="card">${CFG[bi].i.map((x,i)=>itemHTML(bi,i)).join("")}</div>`}
  if(k==="obra")return `<div class="card">${cbf("🏢 Contratista","contr","Elegí o escribí…",!!S.num)}${S.num?'<p class="mut">El contratista no se cambia una vez guardada la planilla.</p>':""}<div class="mut">Planilla N.º</div><div class="bn" id="num">${esc(numShow())}</div></div>
  <div class="card"><div class="row">${fld("📅 Fecha","fecha","date")}${fld("🕒 Hora","hora","time")}</div>${fld("📍 Ubicación (calle y número)","ubic")}<div class="row">${cbf("🏙️ Ciudad","ciudad","Elegí o escribí…")}${cbf("🏘️ Barrio","barrio","Elegí o escribí…")}</div><p class="mut" style="margin-top:0">Tocá ▼ para elegir de la lista o escribí lo que necesites.</p>
- <div class="row"><label class="f">🛰️ Coordenadas GPS<input class="in" id="gps" data-d="gps" value="${esc(S.d.gps)}" placeholder="sin datos"></label><button data-a="gps">📍 Marcar dónde estoy</button></div>
+ <div class="row"><label class="f">🛰️ Coordenadas GPS<input class="in" id="gps" data-d="gps" value="${esc(S.d.gps)}" placeholder="sin datos: tocá el botón" readonly aria-readonly="true" inputmode="none"></label><button data-a="gps">📍 Marcar dónde estoy</button></div>
  <label class="f" style="margin-top:12px">📝 Tareas ejecutadas<textarea class="in" rows="2" data-d="tareas">${esc(S.d.tareas)}</textarea></label></div>`;
  if(k==="gente")return `<datalist id="dl">${NOM.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><div class="card"><label class="f">👷 Capataz<input class="in" list="dl" data-cap value="${esc(S.cap.n)}" placeholder="Nombre y apellido"></label></div>
  <div class="card"><h3>🧰 Operarios</h3>${S.ops.map((n,i)=>`<div class="rw"><input class="in" list="dl" data-op="${i}" placeholder="Nombre y apellido" value="${esc(n)}"><button class="x" data-a="delop" data-i="${i}" aria-label="Quitar operario">🗑</button></div>`).join("")}<button class="big" data-a="addop">➕ Agregar operario</button></div>`;
@@ -386,12 +387,56 @@ function body(k){
  if(k==="fotos")return `<div class="card"><label class="f">📝 Observaciones<textarea class="in" rows="3" data-d="obs">${esc(S.d.obs)}</textarea></label></div><div class="card"><h3>Fotos de la obra</h3><div id="gal">${galHTML()}</div></div>`;
  if(k==="firmas")return `<div class="card"><h3>👷 Capataz: ${esc(S.cap.n||"(falta cargar el nombre en Gente)")}</h3><canvas data-sg="cap"></canvas><button class="big alt" data-a="clr" data-t="cap">Borrar firma</button></div>
  <div class="card"><h3>🔎 Inspector</h3><label class="f">Nombre<input class="in" data-ins value="${esc(S.ins.n)}"></label><canvas data-sg="ins"></canvas><button class="big alt" data-a="clr" data-t="ins">Borrar firma</button></div>`;
- return `<div class="card"><div class="mut">Planilla N.º</div><div class="bn">${esc(numShow())}</div></div><button class="big go" data-a="save">💾 Guardar inspección</button><button class="big" data-a="rep">📄 Ver informe</button><button class="big alt" data-a="wa">💬 Enviar por WhatsApp</button><div class="card"><h3>Inspecciones guardadas</h3><div id="hl">${histHTML()}</div></div>`}
+ return `<div class="card"><div class="mut">Planilla N.º</div><div class="bn">${esc(numShow())}</div></div><button class="big go" data-a="save">💾 Guardar inspección</button><button class="big" data-a="rep">📄 Ver informe</button><button class="big alt" data-a="wa">💬 Enviar por WhatsApp</button><div class="card"><h3>Inspecciones guardadas</h3><div id="hl">${histHTML()}</div></div>
+ <div class="card"><h3>🛟 Respaldo</h3><p class="mut" id="bkl">${bkLast()}</p><div class="row2"><button data-a="bkx">💾 Descargar respaldo</button><button class="alt" data-a="bks">📤 Compartir</button></div><label class="btn" style="margin-top:8px;width:100%">📥 Restaurar respaldo<input type="file" accept=".json,application/json" hidden data-bk="1"></label><p class="mut">Guarda el historial y los correlativos. No incluye la clave de activación ni la planilla en curso.</p></div>`}
 function bar(){const b=$("#bar");if(view==="home"){b.hidden=true;return}const L=secs(),nx=L[L.indexOf(view)+1];b.hidden=false;b.innerHTML=`<button class="alt" data-go="home">🏠 Inicio</button>`+(nx?`<button class="go" data-go="${nx}">Siguiente ▶</button>`:"")}
 function render(keep){document.title=TITLE;const y=scrollY;let h;if(view==="home")h=home();else{const m=meta(view);h=`<div class="sh" style="--c:${m.c}"><span>${m.e}</span><h2>${esc(m.n)}</h2></div>`+body(view)}
  $("#app").innerHTML=h;$("#app").hidden=false;$("#rep").hidden=true;bar();head();initSigs();scrollTo(0,keep?y:0)}
 /* ===== informe y resumen (solo enumera SI / NO / N/A) ===== */
 const vehTxt=s=>(s.veh||[]).filter(v=>v.d).map(v=>v.t+" – "+v.d).join("; ");
+/* ===== QR de ubicación (sin librerías): abre el punto GPS en Google Maps ===== */
+const QR=(()=>{const EX=new Uint8Array(512),LG=new Uint8Array(256);
+ for(let i=0,x=1;i<255;i++){EX[i]=x;LG[x]=i;x<<=1;if(x&256)x^=285}for(let i=255;i<512;i++)EX[i]=EX[i-255];
+ const mul=(a,b)=>a&&b?EX[LG[a]+LG[b]]:0,EC=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5];
+ const gen=n=>{let p=[1];for(let i=0;i<n;i++){const q=new Array(p.length+1).fill(0);p.forEach((c,j)=>{q[j]^=c;q[j+1]^=mul(c,EX[i])});p=q}return p};
+ const rs=(d,n)=>{const g=gen(n),r=new Array(n).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);for(let i=0;i<n;i++)r[i]^=mul(g[i+1],f)});return r};
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}return r};
+ const cap=v=>(raw(v)>>3)-EC[v]*NB[v];
+ function make(txt){const by=[...new TextEncoder().encode(txt)];let v=1;
+  while(v<=10&&4+(v<10?8:16)+8*by.length>8*cap(v))v++;if(v>10)return null;
+  const bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push((x>>>i)&1)};
+  put(4,4);put(by.length,v<10?8:16);by.forEach(b=>put(b,8));
+  const tot=8*cap(v);put(0,Math.min(4,tot-bits.length));while(bits.length%8)bits.push(0);
+  const dat=[];for(let i=0;i<bits.length;i+=8)dat.push(parseInt(bits.slice(i,i+8).join(""),2));
+  for(let p=0xEC;dat.length<cap(v);p^=0xEC^0x11)dat.push(p);
+  const nb=NB[v],el=EC[v],rc=raw(v)>>3,ns=nb-rc%nb,sl=Math.floor(rc/nb),bl=[];
+  for(let i=0,k=0;i<nb;i++){const d=dat.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rs(d,el);if(i<ns)d.push(0);bl.push(d.concat(e))}
+  const cw=[];for(let i=0;i<bl[0].length;i++)bl.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+  const n=v*4+17,m=Array.from({length:n},()=>new Array(n).fill(0)),fn=Array.from({length:n},()=>new Array(n).fill(false));
+  const st=(x,y,c)=>{if(x>=0&&y>=0&&x<n&&y<n){m[y][x]=c?1:0;fn[y][x]=true}};
+  for(let i=0;i<n;i++){st(6,i,i%2===0);st(i,6,i%2===0)}
+  [[3,3],[n-4,3],[3,n-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));st(cx+dx,cy+dy,d!==2&&d!==4)}});
+  if(v>1){const na=Math.floor(v/7)+2,sp=Math.ceil((v*4+4)/(na*2-2))*2,ps=[6];for(let p=n-7;ps.length<na;p-=sp)ps.splice(1,0,p);
+   ps.forEach((cy,i)=>ps.forEach((cx,j)=>{if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)st(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}))}
+  const fmt=mk=>{const d=mk;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)!==0;
+   for(let i=0;i<=5;i++)st(8,i,g(i));st(8,7,g(6));st(8,8,g(7));st(7,8,g(8));for(let i=9;i<15;i++)st(14-i,8,g(i));
+   for(let i=0;i<8;i++)st(n-1-i,8,g(i));for(let i=8;i<15;i++)st(8,n-15+i,g(i));st(8,n-8,true)};
+  fmt(0);
+  if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;for(let i=0;i<18;i++){const c=((b>>>i)&1)!==0,a=n-11+i%3,q=Math.floor(i/3);st(a,q,c);st(q,a,c)}}
+  let k=0;for(let rt=n-1;rt>=1;rt-=2){if(rt===6)rt=5;for(let vt=0;vt<n;vt++)for(let j=0;j<2;j++){const x=rt-j,y=((rt+1)&2)===0?n-1-vt:vt;if(!fn[y][x]&&k<cw.length*8){m[y][x]=(cw[k>>>3]>>>(7-(k&7)))&1;k++}}}
+  const MK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const ap=r=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fn[y][x]&&MK[r](x,y))m[y][x]^=1};
+  const pen=()=>{let p=0;const L=[];for(let y=0;y<n;y++)L.push(m[y].join(""));for(let x=0;x<n;x++)L.push(m.map(r=>r[x]).join(""));
+   L.forEach(s=>{const R=s.match(/0+|1+/g);R.forEach(t=>{if(t.length>=5)p+=t.length-2});p+=40*((s.match(/(?=10111010000|00001011101)/g)||[]).length)});
+   for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])p+=3}
+   const d=m.reduce((a,r)=>a+r.reduce((s,c)=>s+c,0),0);p+=10*Math.floor(Math.abs(d*20-n*n*10)/(n*n));return p};
+  let best=0,bp=1e9;for(let r=0;r<8;r++){ap(r);fmt(r);const p=pen();ap(r);if(p<bp){bp=p;best=r}}
+  ap(best);fmt(best);return m}
+ return{make,svg(txt,px){const m=make(txt);if(!m)return"";const n=m.length,b=4;let d="";m.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+="M"+(x+b)+","+(y+b)+"h1v1h-1z"}));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*b} ${n+2*b}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="Código QR de la ubicación"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}}})();
+const gpsLL=g=>{const t=String(g||"").match(/(-?\d{1,3}(?:\.\d+)?)\s*[,;]\s*(-?\d{1,3}(?:\.\d+)?)/);if(!t)return null;const a=+t[1],o=+t[2];return Math.abs(a)<=90&&Math.abs(o)<=180?[t[1],t[2]]:null};
+const mapUrl=g=>{const p=gpsLL(g);return p?"https://maps.google.com/?q="+p[0]+","+p[1]:""};
+const qrBlock=g=>{const u=mapUrl(g);if(!u)return"";const q=QR.svg(u,120);return q?`<div class="gq">${q}<div><b>Ubicación en el mapa</b><br>Escaneá el código QR con la cámara para abrir el punto en Google Maps.<br><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace("https://",""))}</a></div></div>`:""};
 function reporte(s){const d=s.d,G=gr(s),V={ok:"SI",no:"NO",na:"N/A"},L0=String(d.contr||"").length,tam=L0<=9?"3.4rem":L0<=12?"2.8rem":L0<=16?"2rem":"1.4rem";
  const blq=CFG.map((b,bi)=>{if(b.g&&!G)return"";
   const rows=b.i.map((x,i)=>{const t=s.it[bi+"-"+i]||{};if(!t.e&&!t.o&&!t.f)return"";const m=v=>t.e===v?"X":"";
@@ -400,6 +445,7 @@ function reporte(s){const d=s.d,G=gr(s),V={ok:"SI",no:"NO",na:"N/A"},L0=String(d
  const ops=(s.ops||[]).filter(Boolean),gal=s.gal||[];
  return `<div class="rp"><div class="top"><div class="tl"><h2>INSPECCIÓN DE HIGIENE Y SEGURIDAD</h2><div>${s.num?"Planilla N.º "+esc(s.num):""}</div></div><div class="tr" style="font-size:min(${tam},11vw)">${esc(d.contr)}</div></div>
  <table class="dt"><tr><th>Contratista</th><td>${esc(d.contr)}</td><th>Fecha</th><td>${esc(fh(d))}</td></tr><tr><th>Ubicación</th><td>${esc(d.ubic)}</td><th>Ciudad / Barrio</th><td>${esc([d.ciudad,d.barrio].filter(Boolean).join(" / "))}</td></tr><tr><th>Vehículos</th><td colspan="3">${esc(vehTxt(s))}</td></tr><tr><th>Tareas ejecutadas</th><td colspan="3">${esc(d.tareas)}</td></tr><tr><th>Capataz</th><td>${esc(s.cap.n)}</td><th>Operarios</th><td>${esc(ops.join(", "))}</td></tr>${d.gps?`<tr><th>GPS</th><td colspan="3">${esc(d.gps)}</td></tr>`:""}</table>
+ ${qrBlock(d.gps)}
  ${blq}
  ${d.obs?`<table><tr><th>Observaciones</th></tr><tr><td>${esc(d.obs)}</td></tr></table>`:""}
  ${gal.length?`<div class="gal">${gal.map(x=>`<figure><img src="${x.f}" alt="">${x.c?`<figcaption>${esc(x.c)}</figcaption>`:""}</figure>`).join("")}</div>`:""}
@@ -443,6 +489,33 @@ function pkOpen(k){PK=k;$("#pkt").textContent=PKT[k];$("#pks").value="";$("#pk")
 function setVal(k,v){S.d[k]=v;persist();const i=document.querySelector(`input[data-d="${k}"]`);if(i)i.value=v;if(k==="contr"){const n=$("#num");if(n)n.textContent=numShow()}head()}
 function gps(silent){if(!navigator.geolocation){if(!silent)toast("Este dispositivo no tiene GPS");return}
  navigator.geolocation.getCurrentPosition(p=>{S.d.gps=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5)+" (±"+Math.round(p.coords.accuracy)+" m)";persist();const i=$("#gps");if(i)i.value=S.d.gps;if(!silent)toast("Ubicación cargada")},()=>{if(!silent)toast("No se pudo obtener la ubicación. Revisá el permiso del navegador.")},{enableHighAccuracy:true,timeout:15000})}
+/* ===== respaldo: exportar / importar (JSON) ===== */
+const bkLast=()=>{const t=ld("lastbk");return t?"Último respaldo: "+esc(t):"Todavía no hiciste ningún respaldo."};
+const p2=x=>String(x).padStart(2,"0");
+function bkBuild(){const n=new Date(),nm="Respaldo_Inspecciones_"+p2(n.getDate())+"-"+p2(n.getMonth()+1)+"-"+n.getFullYear()+".json";
+ const o={app:"ci3",v:1,fecha:new Date().toISOString(),hist:H,seq:ld("seq")||{},nom:NOM,insp:ld("insp")||""};
+ return{nm,blob:new Blob([JSON.stringify(o)],{type:"application/json"})}}
+function bkMark(){const n=new Date();sv("lastbk",p2(n.getDate())+"/"+p2(n.getMonth()+1)+"/"+n.getFullYear()+" "+p2(n.getHours())+":"+p2(n.getMinutes())+" ("+H.length+" inspecciones)");const e=$("#bkl");if(e)e.textContent=ld("lastbk")?"Último respaldo: "+ld("lastbk"):""}
+function bkEmpty(){if(!H.length){toast("No hay inspecciones guardadas para respaldar");return true}return false}
+function bkExport(){if(bkEmpty())return;const b=bkBuild(),a=document.createElement("a");a.href=URL.createObjectURL(b.blob);a.download=b.nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);bkMark();toast("Respaldo descargado: "+b.nm)}
+async function bkShare(){if(bkEmpty())return;const b=bkBuild(),f=new File([b.blob],b.nm,{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:b.nm});bkMark()}catch(e){if(e&&e.name!=="AbortError")toast("No se pudo compartir. Probá con Descargar.")}}
+ else toast("Este navegador no puede compartir archivos. Usá Descargar.")}
+function bkImport(file){const fr=new FileReader();fr.onerror=()=>toast("No se pudo leer el archivo");
+ fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(e){toast("El archivo no es un respaldo válido");return}
+  if(!o||o.app!=="ci3"||!Array.isArray(o.hist)){toast("El archivo no es un respaldo de esta app");return}
+  const ids=new Set(H.map(h=>h.id)),nw=o.hist.filter(h=>h&&h.id&&h.d&&!ids.has(h.id)).map(fix);
+  ask("El respaldo trae "+o.hist.length+" inspecciones y "+nw.length+" son nuevas: se suman a las que ya tenés. No se borra ni se pisa nada.",()=>{
+   const H0=H.slice(),sq0=ld("seq")||{},sq=Object.assign({},sq0);
+   H=H.concat(nw).sort((a,b)=>((b.d.fecha||"")+(b.d.hora||"")).localeCompare((a.d.fecha||"")+(a.d.hora||"")));
+   Object.entries(o.seq||{}).forEach(([k,v])=>{if(+v>(sq[k]||0))sq[k]=+v});
+   H.forEach(h=>{const c=h.d&&h.d.contr,n=parseInt(String(h.num||"").split("/").pop(),10);if(c&&n>(sq[c]||0))sq[c]=n});
+   if(!sv("hist",H)){H=H0;toast("Memoria llena: no se pudo restaurar. No se cambió nada.");return}
+   sv("seq",sq);
+   if(Array.isArray(o.nom)){NOM=[...new Set(NOM.concat(o.nom).map(x=>String(x||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));sv("nom",NOM)}
+   if(!ld("insp")&&o.insp)sv("insp",o.insp);
+   const l=$("#hl");if(l)l.innerHTML=histHTML();head();toast("Respaldo restaurado: "+nw.length+" inspecciones agregadas")},"Restaurar")};
+ fr.readAsText(file)}
 /* ===== eventos ===== */
 document.addEventListener("input",e=>{const t=e.target,D=t.dataset;
  if(D.d){S.d[D.d]=t.value;persist();if(D.d==="contr"||D.d==="fecha"){const n=$("#num");if(n)n.textContent=numShow();head()}}
@@ -454,6 +527,7 @@ document.addEventListener("input",e=>{const t=e.target,D=t.dataset;
  else if(D.ins!==undefined){S.ins.n=t.value;persist()}
  else if(t.id==="pks")pkDraw()});
 document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.bk){const f=t.files[0];t.value="";if(f)bkImport(f);return}
  if(t.dataset.ph){const k=t.dataset.ph,fs=[...t.files];t.value="";if(!fs.length){toast("No se recibió la foto");return}fs.forEach(f=>photo(f,u=>setFoto(k,u)))}});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.go){view=b.dataset.go;render();return}
@@ -464,6 +538,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(a==="actgo"){actGo();return}
  if(a==="actcopy"){actCopy();return}
  if(a==="actwa"){window.open("https://wa.me/?text="+encodeURIComponent("Código de activación de INSPECCIONES: "+devShow(devId())),"_blank");return}
+ if(a==="bkx"){bkExport();return}
+ if(a==="bks"){bkShare();return}
  if(a==="gps")gps(false);
  if(a==="cb")pkOpen(b.dataset.k);
  if(a==="pkx")$("#pk").className="";
@@ -527,7 +603,7 @@ async function chk(key,dev){
 const AERR={fmt:"La clave está incompleta o tiene un error. Copiala de nuevo, completa.",bad:"Esta clave no corresponde a este dispositivo. Revisá que sea la que te dieron para el código de arriba.",nocrypto:"Abrí la app desde su dirección https para poder activarla."};
 function showAct(dev,msg){document.body.classList.add("lk");$("#act").className="on";
  $("#actb").innerHTML=(msg?`<p class="am">${esc(msg)}</p>`:"")+`<p>Este dispositivo necesita una clave. Enviá este código a quien te dio la app y pegá abajo la clave que te devuelvan.</p><div class="dc">${devShow(dev)}</div><div class="row2"><button class="alt" data-a="actcopy">📋 Copiar código</button><button data-a="actwa">💬 Enviar por WhatsApp</button></div><label class="f" style="margin-top:14px">🔑 Clave de activación<textarea class="in" id="akey" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pegá la clave acá"></textarea></label><button class="big go" data-a="actgo">✔ Activar</button><p class="am" id="aerr" aria-live="polite"></p>`}
-function startApp(r,fresh){document.body.classList.remove("lk");$("#act").className="";themeBtn();render();if(!S.d.gps&&!Object.keys(S.it).length)gps(true);
+function startApp(r,fresh){document.body.classList.remove("lk");try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}$("#act").className="";themeBtn();render();if(!S.d.gps&&!Object.keys(S.it).length)gps(true);
  let m=fresh?"App activada":"";
  if(r&&r.x&&r.x!=="00000000"){const U=x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6)),n=Math.round((U(r.x)-U(today()))/864e5);if(n<=7)m=(n<=0?"La licencia vence hoy":"La licencia vence el "+ymdF(r.x))+(fresh?". App activada":"")}
  if(m)toast(m)}
