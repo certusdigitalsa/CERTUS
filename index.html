@@ -25,6 +25,8 @@ header h1{font-size:1.25rem;margin:0}header small{display:block;opacity:.85;font
 main{max-width:720px;margin:0 auto;padding:16px}
 h2{margin:0;font-size:1.4rem}h3{margin:0 0 8px;font-size:1.05rem}
 .hello p{margin:4px 0 16px;color:var(--mut)}
+.warn{background:#fff3cd;color:#664d03;border:2px solid #ffb703;border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:700;cursor:pointer}.warn small{display:block;font-weight:500;margin-top:2px}
+.mb{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 10px}.mb i{display:block;height:100%;background:var(--ok)}.mb.hi i{background:var(--no)}
 .ver{text-align:center;color:var(--mut);font-size:.78rem;margin:22px 0 0;letter-spacing:.03em}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .tile{position:relative;background:var(--c);color:#fff;border:0;border-radius:26px;min-height:128px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.2);font:inherit;cursor:pointer}
@@ -97,8 +99,8 @@ body.lk header,body.lk main,body.lk #bar{display:none!important}
 .rp .dt th{background:#e9edfb;width:22%}
 .rp .ck thead th{background:#16254a;color:#fff}.rp .ck th:nth-child(n+2),.rp .ck td:nth-child(n+2){width:42px;text-align:center}
 .rp tr{break-inside:avoid}.rp .ob{font-style:italic}
-.rp img{max-height:150px;max-width:100%;display:block;margin-top:4px}
-.rp .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.rp .gal figure{margin:0;break-inside:avoid}.rp .gal img{width:100%;height:120px;max-height:none;object-fit:cover}
+.rp img{max-height:260px;max-width:100%;display:block;margin-top:4px}
+.rp .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}.rp .gal figure{margin:0;break-inside:avoid}.rp .gal img{width:100%;height:240px;max-height:none;object-fit:contain;background:#f2f2f2}
 .rp .fm td{height:90px;width:50%}.rp .fm img{max-height:80px}
 .rp .gq{display:flex;gap:12px;align-items:center;border:1px solid #999;padding:8px;margin-bottom:10px;break-inside:avoid}.rp .gq svg{width:120px;height:120px;flex:none;display:block}.rp .gq a{color:#0b3d91;word-break:break-all}
 @page{size:A4;margin:12mm}
@@ -350,7 +352,7 @@ const mk=(f,c,n)=>String(c).replace(/[\/\\]+/g,"-")+"/"+(f||"").replace(/-/g,"")
 const fname=s=>s.num?s.num.replace(/[\/\\:*?"<>|]+/g,"_"):"Inspeccion_sin_guardar";
 const TITLE="INSPECCIONES Higiene y Seguridad";
 /* VERSIÓN: subir VER y VERF en cada entrega, junto con el nombre de la caché en sw.js (cs-vNN) */
-const VER="v18",VERF="12/12/2026",verTxt=()=>`<p class="ver">${VER} · ${VERF}</p>`;
+const VER="v19",VERF="12/12/2026",verTxt=()=>`<p class="ver">${VER} · ${VERF}</p>`;
 const numShow=()=>S.num||(S.d.contr&&S.d.fecha?mk(S.d.fecha,cname(),((ld("seq")||{})[cname()]||0)+1):"se asigna al guardar");
 /* ===== progreso (solo cuenta cuántos ítems respondiste) ===== */
 const visB=()=>CFG.map((b,i)=>i).filter(i=>!CFG[i].g||gr(S));
@@ -367,8 +369,17 @@ function stat(k){
  if(k==="firmas")return{t:"",ok:!!(S.cap.f&&S.ins.f)};
  return{t:"",ok:!!S.num}}
 function head(){const a=prog();$("#pill").textContent=a[0]+" de "+a[1];$("#sub").textContent="Planilla N.º "+numShow()}
+/* ===== memoria usada y avisos de respaldo ===== */
+const MEMMAX=5e6;
+function memCalc(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(P)===0)n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return n}
+const memHTML=()=>{const n=memCalc(),pc=Math.min(100,Math.round(n/MEMMAX*100));return `<span>${pc>=70?"⚠️ ":"📊 "}Memoria usada: <b>${pc} %</b> (aprox. ${(n/1e6).toFixed(1).replace(".",",")} MB de 5 MB)</span><div class="mb${pc>=70?" hi":""}"><i style="width:${pc}%"></i></div>`};
+const memUpd=()=>{const e=$("#mem");if(e)e.innerHTML=memHTML()};
+function alerts(){const a=[],pc=Math.round(memCalc()/MEMMAX*100);if(pc>=70)a.push("Memoria al "+Math.min(100,pc)+" %");
+ if(H.length){const d=ld("lastbkd");if(!d)a.push("Todavía no hiciste respaldo");else{const U=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10)),n=Math.round((U(iso().slice(0,10))-U(d))/864e5);if(n>=15)a.push("Hace "+n+" días sin respaldo")}}
+ return a}
+const warnHTML=()=>{const a=alerts();return a.length?`<div class="warn" role="button" tabindex="0" data-go="fin">⚠️ ${esc(a.join(" · "))}<small>Tocá acá para ir a Terminar → Respaldo</small></div>`:""};
 /* ===== pantallas ===== */
-const home=()=>`<div class="hello"><h2>¡Hola! 👋</h2><p>Tocá un cuadro para cargar esa parte. Los que tienen ✔ ya están listos.</p></div><div class="tiles">${secs().map(k=>{const m=meta(k),s=stat(k);return `<button class="tile" data-go="${k}" style="--c:${m.c}"><span class="ti">${m.e}</span><b>${esc(m.n)}</b><small>${esc(s.t)}</small>${s.ok?'<i class="done">✔</i>':""}</button>`}).join("")}</div>${verTxt()}`;
+const home=()=>`<div class="hello"><h2>¡Hola! 👋</h2><p>Tocá un cuadro para cargar esa parte. Los que tienen ✔ ya están listos.</p></div>${warnHTML()}<div class="tiles">${secs().map(k=>{const m=meta(k),s=stat(k);return `<button class="tile" data-go="${k}" style="--c:${m.c}"><span class="ti">${m.e}</span><b>${esc(m.n)}</b><small>${esc(s.t)}</small>${s.ok?'<i class="done">✔</i>':""}</button>`}).join("")}</div>${verTxt()}`;
 const fld=(l,k,t,x)=>`<label class="f">${l}<input class="in" type="${t||"text"}" data-d="${k}" value="${esc(S.d[k])}" ${x||""}></label>`;
 const cbf=(l,k,ph,lock)=>`<div class="f"><span>${l}</span><span class="cb"><input class="in" aria-label="${esc(l)}" data-d="${k}" value="${esc(S.d[k])}" placeholder="${ph}" autocomplete="off" ${lock?"readonly":""}><button type="button" class="cbb" data-a="cb" data-k="${k}" aria-label="Ver lista" ${lock?"disabled":""}>▼</button></span></div>`;
 const itemHTML=(bi,i)=>{const k=bi+"-"+i,d=S.it[k]||{};
@@ -387,11 +398,11 @@ function body(k){
  if(k==="gente")return `<datalist id="dl">${NOM.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><div class="card"><label class="f">👷 Capataz<input class="in" list="dl" data-cap value="${esc(S.cap.n)}" placeholder="Nombre y apellido"></label></div>
  <div class="card"><h3>🧰 Operarios</h3>${S.ops.map((n,i)=>`<div class="rw"><input class="in" list="dl" data-op="${i}" placeholder="Nombre y apellido" value="${esc(n)}"><button class="x" data-a="delop" data-i="${i}" aria-label="Quitar operario">🗑</button></div>`).join("")}<button class="big" data-a="addop">➕ Agregar operario</button></div>`;
  if(k==="veh")return S.veh.map((v,i)=>`<div class="card"><div class="bh"><h3>Vehículo ${i+1}</h3><button class="x" data-a="delveh" data-i="${i}" aria-label="Quitar vehículo">🗑</button></div><div class="vt">${VT.map(t=>`<button data-vt="${i}" data-t="${t[0]}" class="${v.t===t[0]?"on":""}"><span>${t[1]}</span>${t[0]}</button>`).join("")}</div><label class="f">Dominio (patente)<input class="in" data-vd="${i}" autocapitalize="characters" maxlength="9" value="${esc(v.d)}"></label></div>`).join("")+`<button class="big" data-a="addveh">➕ Agregar vehículo</button><p class="mut">Si cargás un camión con grúa, aparece el cuadro “Camión con grúa” en el inicio.</p>`;
- if(k==="fotos")return `<div class="card"><label class="f">📝 Observaciones<textarea class="in" rows="3" data-d="obs">${esc(S.d.obs)}</textarea></label></div><div class="card"><h3>Fotos de la obra</h3><div id="gal">${galHTML()}</div></div>`;
+ if(k==="fotos")return `<div class="card"><label class="f">📝 Observaciones<textarea class="in" rows="3" data-d="obs">${esc(S.d.obs)}</textarea></label></div><div class="card"><h3>Fotos de la obra</h3><button class="big alt" data-a="wm">🏷️ Marca de agua en fotos: ${wmOn()?"SÍ":"NO"}</button><p class="mut">Graba en la foto el N.º de planilla, la fecha, la hora y el GPS. No se puede quitar después y solo afecta las fotos nuevas. La hora es la del archivo de la foto y el GPS es el de la planilla.</p><div id="gal">${galHTML()}</div></div>`;
  if(k==="firmas")return `<div class="card"><h3>👷 Capataz: ${esc(S.cap.n||"(falta cargar el nombre en Gente)")}</h3><canvas data-sg="cap"></canvas><button class="big alt" data-a="clr" data-t="cap">Borrar firma</button></div>
  <div class="card"><h3>🔎 Inspector</h3><label class="f">Nombre<input class="in" data-ins value="${esc(S.ins.n)}"></label><canvas data-sg="ins"></canvas><button class="big alt" data-a="clr" data-t="ins">Borrar firma</button></div>`;
  return `<div class="card"><div class="mut">Planilla N.º</div><div class="bn">${esc(numShow())}</div></div><button class="big go" data-a="save">💾 Guardar inspección</button><button class="big" data-a="rep">📄 Ver informe</button><button class="big alt" data-a="wa">💬 Enviar por WhatsApp</button><div class="card"><h3>Inspecciones guardadas</h3><div id="hl">${histHTML()}</div></div>
- <div class="card"><h3>🛟 Respaldo</h3><p class="mut" id="bkl">${bkLast()}</p><div class="row2"><button data-a="bkx">💾 Descargar respaldo</button><button class="alt" data-a="bks">📤 Compartir</button></div><label class="btn" style="margin-top:8px;width:100%">📥 Restaurar respaldo<input type="file" accept=".json,application/json" hidden data-bk="1"></label><p class="mut">Guarda el historial y los correlativos. No incluye la clave de activación ni la planilla en curso.</p></div>`}
+ <div class="card"><h3>🛟 Respaldo</h3><div class="mut" id="mem">${memHTML()}</div><p class="mut" id="bkl">${bkLast()}</p><div class="row2"><button data-a="bkx">💾 Descargar respaldo</button><button class="alt" data-a="bks">📤 Compartir</button></div><label class="btn" style="margin-top:8px;width:100%">📥 Restaurar respaldo<input type="file" accept=".json,application/json" hidden data-bk="1"></label><p class="mut">Guarda el historial y los correlativos. No incluye la clave de activación ni la planilla en curso.</p></div>`}
 function bar(){const b=$("#bar");if(view==="home"){b.hidden=true;return}const L=secs(),nx=L[L.indexOf(view)+1];b.hidden=false;b.innerHTML=`<button class="alt" data-go="home">🏠 Inicio</button>`+(nx?`<button class="go" data-go="${nx}">Siguiente ▶</button>`:"")}
 function render(keep){document.title=TITLE;const y=scrollY;let h;if(view==="home")h=home();else{const m=meta(view);h=`<div class="sh" style="--c:${m.c}"><span>${m.e}</span><h2>${esc(m.n)}</h2></div>`+body(view)}
  $("#app").innerHTML=h;$("#app").hidden=false;$("#rep").hidden=true;bar();head();initSigs();scrollTo(0,keep?y:0)}
@@ -470,7 +481,14 @@ function sigInit(c){const o=S[c.dataset.sg];if(!o)return;
  c.onpointermove=e=>{if(!dr)return;const p=pt(e);g.lineTo(p[0],p[1]);g.stroke()};
  c.onpointerup=()=>{if(!dr)return;dr=false;o.f=c.toDataURL("image/png");persist()}}
 const initSigs=()=>document.querySelectorAll("canvas[data-sg]").forEach(sigInit);
-function photo(file,cb,m=800){const fr=new FileReader();fr.onerror=()=>toast("No se pudo leer la foto");fr.onload=()=>{const im=new Image();im.onerror=()=>toast("No se pudo procesar la foto");im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.6))};im.src=fr.result};fr.readAsDataURL(file)}
+const wmOn=()=>ld("wm")!==false;
+function wmDraw(g,w,h,f){const t=new Date(f&&f.lastModified>0?f.lastModified:Date.now()),p=x=>String(x).padStart(2,"0"),
+ n=S.num||(S.d.contr&&S.d.fecha?numShow():""),
+ L=[n,p(t.getDate())+"/"+p(t.getMonth()+1)+"/"+t.getFullYear()+" "+p(t.getHours())+":"+p(t.getMinutes()),S.d.gps?"GPS "+S.d.gps:""].filter(Boolean),
+ fs=Math.max(11,Math.round(w*.026)),lh=Math.round(fs*1.3),bh=lh*L.length+Math.round(fs*.6);
+ g.fillStyle="rgba(0,0,0,.6)";g.fillRect(0,h-bh,w,bh);g.fillStyle="#fff";g.font="600 "+fs+"px Arial,sans-serif";g.textBaseline="top";
+ L.forEach((x,i)=>g.fillText(x,Math.round(fs*.5),h-bh+Math.round(fs*.3)+i*lh,w-fs))}
+function photo(file,cb,m=800){const fr=new FileReader();fr.onerror=()=>toast("No se pudo leer la foto");fr.onload=()=>{const im=new Image();im.onerror=()=>toast("No se pudo procesar la foto");im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.drawImage(im,0,0,c.width,c.height);if(wmOn())wmDraw(g,c.width,c.height,file);cb(c.toDataURL("image/jpeg",.6))};im.src=fr.result};fr.readAsDataURL(file)}
 const redrawItem=k=>{const el=document.querySelector(`.it[data-k="${k}"]`),p=k.split("-");if(el)el.outerHTML=itemHTML(+p[0],+p[1])};
 function setFoto(k,u){if(k==="gal"){S.gal.push({f:u,c:""});persist();toast("Foto agregada");$("#gal").innerHTML=galHTML();return}
  (S.it[k]=S.it[k]||{}).f=u;persist();toast("Foto agregada");redrawItem(k)}
@@ -498,7 +516,7 @@ const p2=x=>String(x).padStart(2,"0");
 function bkBuild(){const n=new Date(),nm="Respaldo_Inspecciones_"+p2(n.getDate())+"-"+p2(n.getMonth()+1)+"-"+n.getFullYear()+".json";
  const o={app:"ci3",v:1,fecha:new Date().toISOString(),hist:H,seq:ld("seq")||{},nom:NOM,insp:ld("insp")||""};
  return{nm,blob:new Blob([JSON.stringify(o)],{type:"application/json"})}}
-function bkMark(){const n=new Date();sv("lastbk",p2(n.getDate())+"/"+p2(n.getMonth()+1)+"/"+n.getFullYear()+" "+p2(n.getHours())+":"+p2(n.getMinutes())+" ("+H.length+" inspecciones)");const e=$("#bkl");if(e)e.textContent=ld("lastbk")?"Último respaldo: "+ld("lastbk"):""}
+function bkMark(){const n=new Date();sv("lastbkd",iso().slice(0,10));sv("lastbk",p2(n.getDate())+"/"+p2(n.getMonth()+1)+"/"+n.getFullYear()+" "+p2(n.getHours())+":"+p2(n.getMinutes())+" ("+H.length+" inspecciones)");const e=$("#bkl");if(e)e.textContent=ld("lastbk")?"Último respaldo: "+ld("lastbk"):"";memUpd()}
 function bkEmpty(){if(!H.length){toast("No hay inspecciones guardadas para respaldar");return true}return false}
 function bkExport(){if(bkEmpty())return;const b=bkBuild(),a=document.createElement("a");a.href=URL.createObjectURL(b.blob);a.download=b.nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);bkMark();toast("Respaldo descargado: "+b.nm)}
 async function bkShare(){if(bkEmpty())return;const b=bkBuild(),f=new File([b.blob],b.nm,{type:"application/json"});
@@ -517,7 +535,7 @@ function bkImport(file){const fr=new FileReader();fr.onerror=()=>toast("No se pu
    sv("seq",sq);
    if(Array.isArray(o.nom)){NOM=[...new Set(NOM.concat(o.nom).map(x=>String(x||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));sv("nom",NOM)}
    if(!ld("insp")&&o.insp)sv("insp",o.insp);
-   const l=$("#hl");if(l)l.innerHTML=histHTML();head();toast("Respaldo restaurado: "+nw.length+" inspecciones agregadas")},"Restaurar")};
+   const l=$("#hl");if(l)l.innerHTML=histHTML();memUpd();head();toast("Respaldo restaurado: "+nw.length+" inspecciones agregadas")},"Restaurar")};
  fr.readAsText(file)}
 /* ===== eventos ===== */
 document.addEventListener("input",e=>{const t=e.target,D=t.dataset;
@@ -532,7 +550,7 @@ document.addEventListener("input",e=>{const t=e.target,D=t.dataset;
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.bk){const f=t.files[0];t.value="";if(f)bkImport(f);return}
  if(t.dataset.ph){const k=t.dataset.ph,fs=[...t.files];t.value="";if(!fs.length){toast("No se recibió la foto");return}fs.forEach(f=>photo(f,u=>setFoto(k,u)))}});
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+document.addEventListener("click",e=>{const b=e.target.closest("button,.warn");if(!b)return;
  if(b.dataset.go){view=b.dataset.go;render();return}
  if(b.dataset.pk!==undefined){setVal(PK,b.dataset.pk);$("#pk").className="";return}
  if(b.dataset.v){const k=b.closest(".it").dataset.k,d=S.it[k]=S.it[k]||{};d.e=d.e===b.dataset.v?null:b.dataset.v;persist();redrawItem(k);head();return}
@@ -543,6 +561,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(a==="actwa"){window.open("https://wa.me/?text="+encodeURIComponent("Código de activación de INSPECCIONES: "+devShow(devId())),"_blank");return}
  if(a==="bkx"){bkExport();return}
  if(a==="bks"){bkShare();return}
+ if(a==="wm"){sv("wm",!wmOn());render(true);toast(wmOn()?"Marca de agua activada":"Marca de agua desactivada");return}
  if(a==="gps")gps(false);
  if(a==="cb")pkOpen(b.dataset.k);
  if(a==="pkx")$("#pk").className="";
@@ -579,7 +598,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   sv("insp",S.ins.n);NOM=[...new Set(NOM.concat(S.cap.n,S.ops).map(x=>String(x||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));sv("nom",NOM);
   persist();render(true);toast(msg)}
  if(a==="openh"){ask("Abrir esta inspección reemplaza la que está en curso y se pierde lo no guardado.",()=>{S=fix(JSON.parse(JSON.stringify(H[i])));persist();view="obra";render()},"Abrir")}
- if(a==="delh"){ask("Se borra esta inspección del historial y no se puede recuperar.",()=>{H.splice(i,1);sv("hist",H);$("#hl").innerHTML=histHTML()},"Borrar")}
+ if(a==="delh"){ask("Se borra esta inspección del historial y no se puede recuperar.",()=>{H.splice(i,1);sv("hist",H);$("#hl").innerHTML=histHTML();memUpd()},"Borrar")}
 });
 $("#pk").onclick=e=>{if(e.target.id==="pk")$("#pk").className=""};
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pks"){const v=e.target.value.trim();if(v){setVal(PK,v);$("#pk").className=""}}});
