@@ -25,6 +25,7 @@ header h1{font-size:1.25rem;margin:0}header small{display:block;opacity:.85;font
 main{max-width:720px;margin:0 auto;padding:16px}
 h2{margin:0;font-size:1.4rem}h3{margin:0 0 8px;font-size:1.05rem}
 .hello p{margin:4px 0 16px;color:var(--mut)}
+.ver{text-align:center;color:var(--mut);font-size:.78rem;margin:22px 0 0;letter-spacing:.03em}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .tile{position:relative;background:var(--c);color:#fff;border:0;border-radius:26px;min-height:128px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.2);font:inherit;cursor:pointer}
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -348,6 +349,8 @@ const cname=()=>cfind()||String(S.d.contr||"").trim();
 const mk=(f,c,n)=>String(c).replace(/[\/\\]+/g,"-")+"/"+(f||"").replace(/-/g,"")+"/"+String(n).padStart(4,"0");
 const fname=s=>s.num?s.num.replace(/[\/\\:*?"<>|]+/g,"_"):"Inspeccion_sin_guardar";
 const TITLE="INSPECCIONES Higiene y Seguridad";
+/* VERSIÓN: subir VER y VERF en cada entrega, junto con el nombre de la caché en sw.js (cs-vNN) */
+const VER="v18",VERF="12/12/2026",verTxt=()=>`<p class="ver">${VER} · ${VERF}</p>`;
 const numShow=()=>S.num||(S.d.contr&&S.d.fecha?mk(S.d.fecha,cname(),((ld("seq")||{})[cname()]||0)+1):"se asigna al guardar");
 /* ===== progreso (solo cuenta cuántos ítems respondiste) ===== */
 const visB=()=>CFG.map((b,i)=>i).filter(i=>!CFG[i].g||gr(S));
@@ -365,7 +368,7 @@ function stat(k){
  return{t:"",ok:!!S.num}}
 function head(){const a=prog();$("#pill").textContent=a[0]+" de "+a[1];$("#sub").textContent="Planilla N.º "+numShow()}
 /* ===== pantallas ===== */
-const home=()=>`<div class="hello"><h2>¡Hola! 👋</h2><p>Tocá un cuadro para cargar esa parte. Los que tienen ✔ ya están listos.</p></div><div class="tiles">${secs().map(k=>{const m=meta(k),s=stat(k);return `<button class="tile" data-go="${k}" style="--c:${m.c}"><span class="ti">${m.e}</span><b>${esc(m.n)}</b><small>${esc(s.t)}</small>${s.ok?'<i class="done">✔</i>':""}</button>`}).join("")}</div>`;
+const home=()=>`<div class="hello"><h2>¡Hola! 👋</h2><p>Tocá un cuadro para cargar esa parte. Los que tienen ✔ ya están listos.</p></div><div class="tiles">${secs().map(k=>{const m=meta(k),s=stat(k);return `<button class="tile" data-go="${k}" style="--c:${m.c}"><span class="ti">${m.e}</span><b>${esc(m.n)}</b><small>${esc(s.t)}</small>${s.ok?'<i class="done">✔</i>':""}</button>`}).join("")}</div>${verTxt()}`;
 const fld=(l,k,t,x)=>`<label class="f">${l}<input class="in" type="${t||"text"}" data-d="${k}" value="${esc(S.d[k])}" ${x||""}></label>`;
 const cbf=(l,k,ph,lock)=>`<div class="f"><span>${l}</span><span class="cb"><input class="in" aria-label="${esc(l)}" data-d="${k}" value="${esc(S.d[k])}" placeholder="${ph}" autocomplete="off" ${lock?"readonly":""}><button type="button" class="cbb" data-a="cb" data-k="${k}" aria-label="Ver lista" ${lock?"disabled":""}>▼</button></span></div>`;
 const itemHTML=(bi,i)=>{const k=bi+"-"+i,d=S.it[k]||{};
@@ -602,7 +605,7 @@ async function chk(key,dev){
  return{ok:1,x:p[1]}}
 const AERR={fmt:"La clave está incompleta o tiene un error. Copiala de nuevo, completa.",bad:"Esta clave no corresponde a este dispositivo. Revisá que sea la que te dieron para el código de arriba.",nocrypto:"Abrí la app desde su dirección https para poder activarla."};
 function showAct(dev,msg){document.body.classList.add("lk");$("#act").className="on";
- $("#actb").innerHTML=(msg?`<p class="am">${esc(msg)}</p>`:"")+`<p>Este dispositivo necesita una clave. Enviá este código a quien te dio la app y pegá abajo la clave que te devuelvan.</p><div class="dc">${devShow(dev)}</div><div class="row2"><button class="alt" data-a="actcopy">📋 Copiar código</button><button data-a="actwa">💬 Enviar por WhatsApp</button></div><label class="f" style="margin-top:14px">🔑 Clave de activación<textarea class="in" id="akey" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pegá la clave acá"></textarea></label><button class="big go" data-a="actgo">✔ Activar</button><p class="am" id="aerr" aria-live="polite"></p>`}
+ $("#actb").innerHTML=(msg?`<p class="am">${esc(msg)}</p>`:"")+`<p>Este dispositivo necesita una clave. Enviá este código a quien te dio la app y pegá abajo la clave que te devuelvan.</p><div class="dc">${devShow(dev)}</div><div class="row2"><button class="alt" data-a="actcopy">📋 Copiar código</button><button data-a="actwa">💬 Enviar por WhatsApp</button></div><label class="f" style="margin-top:14px">🔑 Clave de activación<textarea class="in" id="akey" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pegá la clave acá"></textarea></label><button class="big go" data-a="actgo">✔ Activar</button><p class="am" id="aerr" aria-live="polite"></p>${verTxt()}`}
 function startApp(r,fresh){document.body.classList.remove("lk");try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}$("#act").className="";themeBtn();render();if(!S.d.gps&&!Object.keys(S.it).length)gps(true);
  let m=fresh?"App activada":"";
  if(r&&r.x&&r.x!=="00000000"){const U=x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6)),n=Math.round((U(r.x)-U(today()))/864e5);if(n<=7)m=(n<=0?"La licencia vence hoy":"La licencia vence el "+ymdF(r.x))+(fresh?". App activada":"")}
