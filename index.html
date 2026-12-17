@@ -352,7 +352,7 @@ const mk=(f,c,n)=>String(c).replace(/[\/\\]+/g,"-")+"/"+(f||"").replace(/-/g,"")
 const fname=s=>s.num?s.num.replace(/[\/\\:*?"<>|]+/g,"_"):"Inspeccion_sin_guardar";
 const TITLE="INSPECCIONES Higiene y Seguridad";
 /* VERSIÓN: subir VER y VERF en cada entrega, junto con el nombre de la caché en sw.js (cs-vNN) */
-const VER="v20",VERF="17/12/2026",verTxt=()=>`<p class="ver">${VER} · ${VERF}</p>`;
+const VER="v21",VERF="17/12/2026",verTxt=()=>`<p class="ver">${VER} · ${VERF}</p>`;
 const numShow=()=>S.num||(S.d.contr&&S.d.fecha?mk(S.d.fecha,cname(),((ld("seq")||{})[cname()]||0)+1):"se asigna al guardar");
 /* ===== progreso (solo cuenta cuántos ítems respondiste) ===== */
 const visB=()=>CFG.map((b,i)=>i).filter(i=>!CFG[i].g||gr(S));
@@ -457,13 +457,13 @@ function reporte(s){const d=s.d,G=gr(s),V={ok:"SI",no:"NO",na:"N/A"},L0=String(d
    return `<tr><td>${esc(x)}${t.o?`<div class="ob">Obs.: ${esc(t.o)}</div>`:""}${t.f?`<img src="${t.f}" alt="">`:""}</td><td>${m("ok")}</td><td>${m("no")}</td><td>${m("na")}</td></tr>`}).join("");
   return rows?`<table class="ck"><thead><tr><th>${esc(b.n)}</th><th>SI</th><th>NO</th><th>N/A</th></tr></thead><tbody>${rows}</tbody></table>`:""}).join("");
  const ops=(s.ops||[]).filter(Boolean),gal=s.gal||[];
- return `<div class="rp"><div class="top"><div class="tl"><h2>INSPECCIÓN DE HIGIENE Y SEGURIDAD</h2><div>${s.num?"Planilla N.º "+esc(s.num):""}</div></div><div class="tr" style="font-size:min(${tam},11vw)">${esc(d.contr)}</div></div>
+ return `<div class="rp"><div class="top"><div class="tl"><h2>INSPECCIÓN DE HIGIENE Y SEGURIDAD</h2><div>${s.num?"Planilla N.º "+esc(s.num):""}</div>${ld("lic")?`<div>Licencia de uso: ${esc(ld("lic"))}</div>`:""}</div><div class="tr" style="font-size:min(${tam},11vw)">${esc(d.contr)}</div></div>
  <table class="dt"><tr><th>Contratista</th><td>${esc(d.contr)}</td><th>Fecha</th><td>${esc(fh(d))}</td></tr><tr><th>Ubicación</th><td>${esc(d.ubic)}</td><th>Ciudad / Barrio</th><td>${esc([d.ciudad,d.barrio].filter(Boolean).join(" / "))}</td></tr><tr><th>Vehículos</th><td colspan="3">${esc(vehTxt(s))}</td></tr><tr><th>Tareas ejecutadas</th><td colspan="3">${esc(d.tareas)}</td></tr><tr><th>Capataz</th><td>${esc(s.cap.n)}</td><th>Operarios</th><td>${esc(ops.join(", "))}</td></tr>${d.gps?`<tr><th>GPS</th><td colspan="3">${esc(d.gps)}</td></tr>`:""}</table>
  ${qrBlock(d.gps)}
  ${blq}
  ${d.obs?`<table><tr><th>Observaciones</th></tr><tr><td>${esc(d.obs)}</td></tr></table>`:""}
  ${gal.length?`<div class="gal">${gal.map(x=>`<figure><img src="${x.f}" alt="">${x.c?`<figcaption>${esc(x.c)}</figcaption>`:""}</figure>`).join("")}</div>`:""}
- <table class="fm"><tr><th>Firma del capataz${s.cap.n?": "+esc(s.cap.n):""}</th><th>Firma del inspector${s.ins.n?": "+esc(s.ins.n):""}</th></tr><tr><td>${s.cap.f?`<img src="${s.cap.f}" alt="Firma capataz">`:""}</td><td>${s.ins.f?`<img src="${s.ins.f}" alt="Firma inspector">`:""}</td></tr></table>${ld("lic")?`<p style="font-size:.85em;color:#444;margin:6px 0 0">Licencia de uso: ${esc(ld("lic"))}</p>`:""}</div>`}
+ <table class="fm"><tr><th>Firma del capataz${s.cap.n?": "+esc(s.cap.n):""}</th><th>Firma del inspector${s.ins.n?": "+esc(s.ins.n):""}</th></tr><tr><td>${s.cap.f?`<img src="${s.cap.f}" alt="Firma capataz">`:""}</td><td>${s.ins.f?`<img src="${s.ins.f}" alt="Firma inspector">`:""}</td></tr></table></div>`}
 function resumen(s){const d=s.d,L=["*INSPECCIÓN DE EQUIPO DE TRABAJO"+(s.num?" N.º "+s.num:"")+"*",""];
  [["Contratista",d.contr],["Fecha",fh(d)],["Ubicación",d.ubic],["Ciudad",d.ciudad],["Barrio",d.barrio],["GPS",d.gps],["Vehículos",vehTxt(s)],["Tareas",d.tareas],["Capataz",s.cap.n],["Operarios",(s.ops||[]).filter(Boolean).join(", ")],["Inspector",s.ins.n]].forEach(x=>{if(x[1])L.push("*"+x[0]+":* "+x[1])});
  const no=[];CFG.forEach((b,bi)=>{if(b.g&&!gr(s))return;b.i.forEach((x,i)=>{const t=s.it[bi+"-"+i]||{};if(t.e==="no")no.push("• "+b.n+": "+x+(t.o?" _("+t.o+")_":""))})});
